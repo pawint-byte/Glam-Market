@@ -47,6 +47,9 @@ export const productCategories = [
   "Haircare",
   "Fragrance",
   "Wellness",
+  "T-Shirts",
+  "Hoodies",
+  "Pants",
 ] as const;
 
 export type ProductCategory = typeof productCategories[number];

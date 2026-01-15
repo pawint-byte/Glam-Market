@@ -1,14 +1,17 @@
 import { cn } from "@/lib/utils";
 import { productCategories } from "@shared/schema";
-import { Sparkles, Palette, Scissors, Wind, Heart } from "lucide-react";
+import { Sparkles, Palette, Scissors, Wind, Heart, Shirt, SwatchBook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const categoryIcons = {
+const categoryIcons: Record<string, typeof Sparkles> = {
   Skincare: Sparkles,
   Makeup: Palette,
   Haircare: Scissors,
   Fragrance: Wind,
   Wellness: Heart,
+  "T-Shirts": Shirt,
+  "Hoodies": SwatchBook,
+  "Pants": Shirt,
 };
 
 interface CategoryPillsProps {
