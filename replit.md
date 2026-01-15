@@ -1,0 +1,84 @@
+# GlamMarket
+
+## Overview
+
+GlamMarket is a curated beauty e-commerce marketplace connecting independent beauty sellers with buyers. The platform features a two-sided marketplace model with 12% commission transparency, supporting product categories including Skincare, Makeup, Haircare, Fragrance, and Wellness. The application follows premium beauty e-commerce design patterns inspired by Sephora and Glossier.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight React router)
+- **State Management**: TanStack React Query for server state, React Context for auth and theme
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom design tokens for beauty/cosmetics branding
+- **Build Tool**: Vite with custom plugins for Replit integration
+
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **Language**: TypeScript (ES modules)
+- **API Pattern**: RESTful JSON API with JWT-based authentication
+- **Authentication**: JWT tokens stored client-side, bcryptjs for password hashing
+- **Validation**: Zod schemas shared between client and server
+
+### Data Storage
+- **Current**: In-memory storage (MemStorage class) for development
+- **Schema Ready**: Drizzle ORM configured for PostgreSQL migration
+- **Schema Location**: `shared/schema.ts` contains all data models with Zod validation
+
+### Key Design Decisions
+
+**Monorepo Structure**
+- `client/` - React frontend application
+- `server/` - Express backend API
+- `shared/` - Shared TypeScript types and Zod schemas
+- Enables type safety across the full stack
+
+**Authentication Flow**
+- JWT tokens issued on login/register
+- Tokens stored in localStorage with user data
+- AuthContext provides authentication state to React components
+- Role-based access control (buyer vs seller)
+
+**Two-Sided Marketplace Model**
+- Sellers can list products and view their orders
+- Buyers can browse products and make purchases
+- Orders track commission (12%) automatically calculated
+
+**Component Architecture**
+- Follows atomic design with reusable UI components
+- shadcn/ui "new-york" style with custom color theming
+- Dark mode support via CSS variables and ThemeContext
+
+## External Dependencies
+
+### Database
+- **PostgreSQL**: Configured via `DATABASE_URL` environment variable
+- **ORM**: Drizzle ORM with drizzle-kit for migrations
+- **Session Store**: connect-pg-simple for production sessions
+
+### Authentication
+- **JWT**: jsonwebtoken for token generation/verification
+- **Password Hashing**: bcryptjs
+- **Secret**: `SESSION_SECRET` environment variable
+
+### Third-Party UI Libraries
+- **Radix UI**: Full suite of accessible primitives
+- **Lucide React**: Icon library
+- **React Hook Form**: Form handling with zodResolver
+- **date-fns**: Date formatting utilities
+
+### Build & Development
+- **Vite**: Frontend bundler with HMR
+- **esbuild**: Server bundling for production
+- **TypeScript**: Full type checking across client/server
+
+### API Patterns
+- All API routes prefixed with `/api/`
+- JSON request/response format
+- Authorization header with Bearer token for protected routes
+- Centralized error handling with toast notifications
