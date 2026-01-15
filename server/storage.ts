@@ -385,15 +385,6 @@ export class MemStorage implements IStorage {
       },
       // Additional Pants
       {
-        title: "Wide Leg Trousers",
-        description: "Flowy wide-leg pants in a luxe fabric blend. Elegant and comfortable for any occasion.",
-        price: 75,
-        imageUrl: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400",
-        category: "Pants",
-        sellerId,
-        sellerName: seller.name,
-      },
-      {
         title: "Cargo Pants",
         description: "Utility-inspired cargo pants with multiple pockets. Relaxed fit with tapered leg.",
         price: 68,
