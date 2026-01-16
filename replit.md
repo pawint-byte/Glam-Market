@@ -62,6 +62,13 @@ Preferred communication style: Simple, everyday language.
 - shadcn/ui "new-york" style with custom color theming
 - Dark mode support via CSS variables and ThemeContext
 
+**SEO & Social Sharing**
+- react-helmet-async for meta tag management
+- SEO component provides title, description, Open Graph, and Twitter Card tags
+- Product detail pages include product-specific meta tags for search visibility
+- Social sharing buttons (Twitter, Facebook, Pinterest, LinkedIn, Email, Copy Link)
+- Product cards link to detail pages for improved user navigation
+
 ## External Dependencies
 
 ### Database
