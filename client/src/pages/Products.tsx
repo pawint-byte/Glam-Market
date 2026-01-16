@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { CategoryPills } from "@/components/CategoryPills";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Footer } from "@/components/Footer";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -136,6 +137,10 @@ export default function Products() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO
+        title="Shop Beauty Products"
+        description="Browse our collection of premium beauty and fashion products. Shop skincare, makeup, haircare, fragrance, wellness, t-shirts, hoodies, and pants from independent sellers."
+      />
       <Header />
 
       <main className="flex-1">

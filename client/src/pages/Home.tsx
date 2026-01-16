@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { CategoryPills } from "@/components/CategoryPills";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Footer } from "@/components/Footer";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Product } from "@shared/schema";
@@ -26,6 +27,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO
+        title="GlamMarket - Premium Beauty Marketplace"
+        description="Discover curated beauty products from independent sellers. Shop skincare, makeup, haircare, fragrance, wellness, and fashion with transparent pricing and commission transparency."
+      />
       <Header />
 
       <main className="flex-1">

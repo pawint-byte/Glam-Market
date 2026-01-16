@@ -1,8 +1,9 @@
+import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart, Share2 } from "lucide-react";
 import { formatPrice, getInitials } from "@/lib/utils";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
@@ -21,23 +22,25 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
       data-testid={`product-card-${product.id}`}
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
-        {product.imageUrl ? (
-          <img
-            src={product.imageUrl}
-            alt={product.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-primary/10 via-accent/20 to-muted flex items-center justify-center">
-            <span className="text-4xl font-bold text-primary/20">
-              {product.title[0]}
-            </span>
-          </div>
-        )}
+        <Link href={`/product/${product.id}`} className="block h-full w-full">
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              loading="lazy"
+            />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-primary/10 via-accent/20 to-muted flex items-center justify-center">
+              <span className="text-4xl font-bold text-primary/20">
+                {product.title[0]}
+              </span>
+            </div>
+          )}
+        </Link>
 
         <button
-          onClick={() => setIsWishlisted(!isWishlisted)}
+          onClick={(e) => { e.stopPropagation(); setIsWishlisted(!isWishlisted); }}
           className="absolute top-3 right-3 h-8 w-8 rounded-full bg-background/80 backdrop-blur flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover-elevate"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           data-testid={`button-wishlist-${product.id}`}
@@ -67,9 +70,11 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
 
       <CardContent className="p-4 space-y-3">
         <div>
-          <h3 className="font-semibold text-base leading-tight line-clamp-1">
-            {product.title}
-          </h3>
+          <Link href={`/product/${product.id}`}>
+            <h3 className="font-semibold text-base leading-tight line-clamp-1 hover:text-primary transition-colors cursor-pointer">
+              {product.title}
+            </h3>
+          </Link>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {product.description}
           </p>
