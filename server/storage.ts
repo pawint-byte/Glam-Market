@@ -5,6 +5,11 @@ import type {
   Product,
   InsertProduct,
   Order,
+  Registry,
+  InsertRegistry,
+  RegistryItem,
+  InsertRegistryItem,
+  RegistryInvitation,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -26,17 +31,49 @@ export interface IStorage {
     buyerName: string,
     product: Product
   ): Promise<Order>;
+
+  getRegistriesByUser(userId: string): Promise<Registry[]>;
+  getRegistry(id: string): Promise<Registry | undefined>;
+  getRegistryByShareCode(shareCode: string): Promise<Registry | undefined>;
+  createRegistry(registry: InsertRegistry, userId: string): Promise<Registry>;
+  updateRegistry(id: string, registry: Partial<InsertRegistry>): Promise<Registry | undefined>;
+  deleteRegistry(id: string): Promise<boolean>;
+
+  getRegistryItems(registryId: string): Promise<RegistryItem[]>;
+  getRegistryItem(id: string): Promise<RegistryItem | undefined>;
+  createRegistryItem(item: InsertRegistryItem, registryId: string): Promise<RegistryItem>;
+  updateRegistryItem(id: string, item: Partial<InsertRegistryItem>): Promise<RegistryItem | undefined>;
+  deleteRegistryItem(id: string): Promise<boolean>;
+  markItemReceived(id: string, quantity: number): Promise<RegistryItem | undefined>;
+
+  createInvitation(registryId: string, email: string): Promise<RegistryInvitation>;
+  getInvitationsByRegistry(registryId: string): Promise<RegistryInvitation[]>;
+}
+
+function generateShareCode(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private products: Map<string, Product>;
   private orders: Map<string, Order>;
+  private registries: Map<string, Registry>;
+  private registryItems: Map<string, RegistryItem>;
+  private invitations: Map<string, RegistryInvitation>;
 
   constructor() {
     this.users = new Map();
     this.products = new Map();
     this.orders = new Map();
+    this.registries = new Map();
+    this.registryItems = new Map();
+    this.invitations = new Map();
     
     this.seedData();
   }
@@ -534,6 +571,120 @@ export class MemStorage implements IStorage {
     };
     this.users.set(userId, updatedUser);
     return updatedUser;
+  }
+
+  async getRegistriesByUser(userId: string): Promise<Registry[]> {
+    return Array.from(this.registries.values()).filter(
+      (registry) => registry.userId === userId
+    );
+  }
+
+  async getRegistry(id: string): Promise<Registry | undefined> {
+    return this.registries.get(id);
+  }
+
+  async getRegistryByShareCode(shareCode: string): Promise<Registry | undefined> {
+    return Array.from(this.registries.values()).find(
+      (registry) => registry.shareCode === shareCode
+    );
+  }
+
+  async createRegistry(registry: InsertRegistry, userId: string): Promise<Registry> {
+    const id = randomUUID();
+    const newRegistry: Registry = {
+      ...registry,
+      id,
+      userId,
+      shareCode: generateShareCode(),
+      createdAt: new Date().toISOString(),
+    };
+    this.registries.set(id, newRegistry);
+    return newRegistry;
+  }
+
+  async updateRegistry(id: string, registry: Partial<InsertRegistry>): Promise<Registry | undefined> {
+    const existing = this.registries.get(id);
+    if (!existing) return undefined;
+    const updated: Registry = { ...existing, ...registry };
+    this.registries.set(id, updated);
+    return updated;
+  }
+
+  async deleteRegistry(id: string): Promise<boolean> {
+    const items = await this.getRegistryItems(id);
+    items.forEach((item) => this.registryItems.delete(item.id));
+    return this.registries.delete(id);
+  }
+
+  async getRegistryItems(registryId: string): Promise<RegistryItem[]> {
+    return Array.from(this.registryItems.values()).filter(
+      (item) => item.registryId === registryId
+    );
+  }
+
+  async getRegistryItem(id: string): Promise<RegistryItem | undefined> {
+    return this.registryItems.get(id);
+  }
+
+  async createRegistryItem(item: InsertRegistryItem, registryId: string): Promise<RegistryItem> {
+    const id = randomUUID();
+    const newItem: RegistryItem = {
+      id,
+      registryId,
+      title: item.title,
+      description: item.description,
+      price: item.price,
+      imageUrl: item.imageUrl || undefined,
+      externalUrl: item.externalUrl || undefined,
+      quantity: item.quantity || 1,
+      quantityReceived: 0,
+      priority: item.priority || "medium",
+      createdAt: new Date().toISOString(),
+    };
+    this.registryItems.set(id, newItem);
+    return newItem;
+  }
+
+  async updateRegistryItem(id: string, item: Partial<InsertRegistryItem>): Promise<RegistryItem | undefined> {
+    const existing = this.registryItems.get(id);
+    if (!existing) return undefined;
+    const updated: RegistryItem = { ...existing, ...item };
+    this.registryItems.set(id, updated);
+    return updated;
+  }
+
+  async deleteRegistryItem(id: string): Promise<boolean> {
+    return this.registryItems.delete(id);
+  }
+
+  async markItemReceived(id: string, quantity: number): Promise<RegistryItem | undefined> {
+    const existing = this.registryItems.get(id);
+    if (!existing) return undefined;
+    const updated: RegistryItem = {
+      ...existing,
+      quantityReceived: Math.min(existing.quantityReceived + quantity, existing.quantity),
+    };
+    this.registryItems.set(id, updated);
+    return updated;
+  }
+
+  async createInvitation(registryId: string, email: string): Promise<RegistryInvitation> {
+    const id = randomUUID();
+    const invitation: RegistryInvitation = {
+      id,
+      registryId,
+      email,
+      sentAt: new Date().toISOString(),
+      status: "pending",
+    };
+    this.invitations.set(id, invitation);
+    return invitation;
+  }
+
+  async getInvitationsByRegistry(registryId: string): Promise<RegistryInvitation[]> {
+    return Array.from(this.invitations.values()).filter(
+      (invitation) => invitation.registryId === registryId
+    );
   }
 }
 

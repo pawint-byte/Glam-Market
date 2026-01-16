@@ -11,6 +11,7 @@ import {
   User,
   LogOut,
   LayoutDashboard,
+  Gift,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -126,6 +127,13 @@ export function Header() {
                       <ShoppingBag className="mr-2 h-4 w-4" />
                       My Orders
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => navigate("/registries")}
+                      data-testid="menu-registries"
+                    >
+                      <Gift className="mr-2 h-4 w-4" />
+                      Gift Registries
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={logout}
@@ -207,6 +215,14 @@ export function Header() {
                     data-testid="mobile-link-orders"
                   >
                     My Orders
+                  </Link>
+                  <Link
+                    href="/registries"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-4 py-2 text-sm font-medium hover:bg-accent rounded-md"
+                    data-testid="mobile-link-registries"
+                  >
+                    Gift Registries
                   </Link>
                   <button
                     onClick={() => {

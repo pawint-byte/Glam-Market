@@ -135,3 +135,82 @@ export interface ProductWithSeller extends Product {
     name: string;
   };
 }
+
+// Event types for registries
+export const eventTypes = [
+  "Birthday Party",
+  "Wedding",
+  "Baby Shower",
+  "Bridal Shower",
+  "Graduation",
+  "Housewarming",
+  "Anniversary",
+  "Holiday",
+  "Other",
+] as const;
+
+export type EventType = typeof eventTypes[number];
+
+// Registry schema
+export interface Registry {
+  id: string;
+  userId: string;
+  title: string;
+  eventType: EventType;
+  eventDate?: string;
+  description?: string;
+  shareCode: string;
+  createdAt: string;
+}
+
+export const insertRegistrySchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  eventType: z.enum(eventTypes),
+  eventDate: z.string().optional(),
+  description: z.string().optional(),
+});
+
+export type InsertRegistry = z.infer<typeof insertRegistrySchema>;
+
+// Registry item schema
+export interface RegistryItem {
+  id: string;
+  registryId: string;
+  title: string;
+  description?: string;
+  price?: number;
+  imageUrl?: string;
+  externalUrl?: string;
+  quantity: number;
+  quantityReceived: number;
+  priority: "low" | "medium" | "high";
+  createdAt: string;
+}
+
+export const insertRegistryItemSchema = z.object({
+  title: z.string().min(1, "Item title is required"),
+  description: z.string().optional(),
+  price: z.number().positive().optional(),
+  imageUrl: z.string().url().optional().or(z.literal("")),
+  externalUrl: z.string().url().optional().or(z.literal("")),
+  quantity: z.number().int().positive().default(1),
+  priority: z.enum(["low", "medium", "high"]).default("medium"),
+});
+
+export type InsertRegistryItem = z.infer<typeof insertRegistryItemSchema>;
+
+// Registry share invitation
+export interface RegistryInvitation {
+  id: string;
+  registryId: string;
+  email: string;
+  sentAt: string;
+  status: "pending" | "viewed";
+}
+
+export const sendInvitationSchema = z.object({
+  emails: z.array(z.string().email()).min(1, "At least one email is required"),
+  message: z.string().optional(),
+});
+
+export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;

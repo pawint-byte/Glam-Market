@@ -9,6 +9,9 @@ import {
   insertProductSchema,
   insertOrderSchema,
   subscriptionTiers,
+  insertRegistrySchema,
+  insertRegistryItemSchema,
+  sendInvitationSchema,
 } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { db } from "./db";
@@ -417,6 +420,207 @@ export async function registerRoutes(
 
   app.get("/api/subscription-tiers", (_req: Request, res: Response) => {
     res.json(subscriptionTiers);
+  });
+
+  // Registry routes
+  app.get("/api/registries", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const registries = await storage.getRegistriesByUser(req.user!.id);
+      res.json(registries);
+    } catch (error) {
+      console.error("Get registries error:", error);
+      res.status(500).json({ message: "Failed to get registries" });
+    }
+  });
+
+  app.get("/api/registries/:id", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const registry = await storage.getRegistry(req.params.id);
+      if (!registry) {
+        return res.status(404).json({ message: "Registry not found" });
+      }
+      if (registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to view this registry" });
+      }
+      const items = await storage.getRegistryItems(registry.id);
+      res.json({ registry, items });
+    } catch (error) {
+      console.error("Get registry error:", error);
+      res.status(500).json({ message: "Failed to get registry" });
+    }
+  });
+
+  app.post("/api/registries", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = insertRegistrySchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      const registry = await storage.createRegistry(result.data, req.user!.id);
+      res.json(registry);
+    } catch (error) {
+      console.error("Create registry error:", error);
+      res.status(500).json({ message: "Failed to create registry" });
+    }
+  });
+
+  app.put("/api/registries/:id", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const registry = await storage.getRegistry(req.params.id);
+      if (!registry) {
+        return res.status(404).json({ message: "Registry not found" });
+      }
+      if (registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to update this registry" });
+      }
+      const result = insertRegistrySchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      const updated = await storage.updateRegistry(req.params.id, result.data);
+      res.json(updated);
+    } catch (error) {
+      console.error("Update registry error:", error);
+      res.status(500).json({ message: "Failed to update registry" });
+    }
+  });
+
+  app.delete("/api/registries/:id", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const registry = await storage.getRegistry(req.params.id);
+      if (!registry) {
+        return res.status(404).json({ message: "Registry not found" });
+      }
+      if (registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to delete this registry" });
+      }
+      await storage.deleteRegistry(req.params.id);
+      res.json({ message: "Registry deleted" });
+    } catch (error) {
+      console.error("Delete registry error:", error);
+      res.status(500).json({ message: "Failed to delete registry" });
+    }
+  });
+
+  // Registry items routes
+  app.post("/api/registries/:registryId/items", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const registry = await storage.getRegistry(req.params.registryId);
+      if (!registry) {
+        return res.status(404).json({ message: "Registry not found" });
+      }
+      if (registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to add items to this registry" });
+      }
+      const result = insertRegistryItemSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      const item = await storage.createRegistryItem(result.data, req.params.registryId);
+      res.json(item);
+    } catch (error) {
+      console.error("Create registry item error:", error);
+      res.status(500).json({ message: "Failed to create registry item" });
+    }
+  });
+
+  app.put("/api/registry-items/:id", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const item = await storage.getRegistryItem(req.params.id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      const registry = await storage.getRegistry(item.registryId);
+      if (!registry || registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to update this item" });
+      }
+      const result = insertRegistryItemSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      const updated = await storage.updateRegistryItem(req.params.id, result.data);
+      res.json(updated);
+    } catch (error) {
+      console.error("Update registry item error:", error);
+      res.status(500).json({ message: "Failed to update registry item" });
+    }
+  });
+
+  app.delete("/api/registry-items/:id", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const item = await storage.getRegistryItem(req.params.id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      const registry = await storage.getRegistry(item.registryId);
+      if (!registry || registry.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Not authorized to delete this item" });
+      }
+      await storage.deleteRegistryItem(req.params.id);
+      res.json({ message: "Item deleted" });
+    } catch (error) {
+      console.error("Delete registry item error:", error);
+      res.status(500).json({ message: "Failed to delete registry item" });
+    }
+  });
+
+  // Public registry view by share code
+  app.get("/api/registry/share/:shareCode", async (req: Request, res: Response) => {
+    try {
+      const registry = await storage.getRegistryByShareCode(req.params.shareCode);
+      if (!registry) {
+        return res.status(404).json({ message: "Registry not found" });
+      }
+      const items = await storage.getRegistryItems(registry.id);
+      const user = await storage.getUser(registry.userId);
+      res.json({ 
+        registry: {
+          id: registry.id,
+          title: registry.title,
+          eventType: registry.eventType,
+          eventDate: registry.eventDate,
+          description: registry.description,
+          ownerName: user?.name || "Anonymous",
+        },
+        items: items.map(item => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          price: item.price,
+          imageUrl: item.imageUrl,
+          externalUrl: item.externalUrl,
+          quantity: item.quantity,
+          quantityReceived: item.quantityReceived,
+          priority: item.priority,
+        }))
+      });
+    } catch (error) {
+      console.error("Get shared registry error:", error);
+      res.status(500).json({ message: "Failed to get registry" });
+    }
+  });
+
+  // Mark item as received (for public view)
+  app.post("/api/registry-items/:id/received", async (req: Request, res: Response) => {
+    try {
+      const { quantity = 1 } = req.body;
+      const item = await storage.markItemReceived(req.params.id, quantity);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Mark item received error:", error);
+      res.status(500).json({ message: "Failed to mark item as received" });
+    }
   });
 
   return httpServer;
