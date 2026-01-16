@@ -47,7 +47,15 @@ Preferred communication style: Simple, everyday language.
 **Two-Sided Marketplace Model**
 - Sellers can list products and view their orders
 - Buyers can browse products and make purchases
-- Orders track commission (12%) automatically calculated
+- Orders track commission based on seller's subscription tier
+
+**Subscription Tiers (Sellers Only)**
+- Free: 12% commission, 10 products max
+- Basic ($9.99/mo): 10% commission, 50 products max
+- Pro ($29.99/mo): 8% commission, 200 products max
+- Premium ($79.99/mo): 5% commission, unlimited products
+- Stripe handles checkout and subscription management
+- stripe-replit-sync manages webhook data synchronization
 
 **Component Architecture**
 - Follows atomic design with reusable UI components

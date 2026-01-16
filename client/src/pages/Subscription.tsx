@@ -42,25 +42,8 @@ export default function Subscription() {
   const { toast } = useToast();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
-    
-    if (!storedToken || !storedUser) {
-      navigate("/login");
-      return;
-    }
-
-    const parsedUser = JSON.parse(storedUser);
-    if (parsedUser.role !== "seller") {
-      toast({
-        title: "Sellers Only",
-        description: "Subscriptions are available for seller accounts.",
-        variant: "destructive",
-      });
-      navigate("/");
-    }
-  }, [navigate, toast]);
+  const isSeller = user?.role === "seller";
+  const isLoggedIn = !!token;
 
   useEffect(() => {
     const params = new URLSearchParams(searchString);
@@ -213,9 +196,19 @@ export default function Subscription() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button variant="outline" className="w-full" disabled>
-                  Current Plan
-                </Button>
+                {!isLoggedIn ? (
+                  <Button variant="outline" className="w-full" onClick={() => navigate("/login")} data-testid="button-free-signin">
+                    Sign In
+                  </Button>
+                ) : currentTier === "free" ? (
+                  <Button variant="outline" className="w-full" disabled data-testid="button-free-current">
+                    Current Plan
+                  </Button>
+                ) : (
+                  <Button variant="outline" className="w-full" disabled data-testid="button-free-tier">
+                    Free Tier
+                  </Button>
+                )}
               </CardFooter>
             </Card>
 
@@ -270,6 +263,24 @@ export default function Subscription() {
                       <Button variant="outline" className="w-full" disabled>
                         Current Plan
                       </Button>
+                    ) : !isLoggedIn ? (
+                      <Button
+                        className="w-full"
+                        variant={tier === "pro" ? "default" : "secondary"}
+                        onClick={() => navigate("/login")}
+                        data-testid={`button-subscribe-${tier}`}
+                      >
+                        Sign In to Subscribe
+                      </Button>
+                    ) : !isSeller ? (
+                      <Button
+                        className="w-full"
+                        variant={tier === "pro" ? "default" : "secondary"}
+                        onClick={() => navigate("/register")}
+                        data-testid={`button-subscribe-${tier}`}
+                      >
+                        Become a Seller
+                      </Button>
                     ) : (
                       <Button
                         className="w-full"
@@ -281,7 +292,7 @@ export default function Subscription() {
                         {checkoutMutation.isPending || isRedirecting ? (
                           <Loader2 className="h-4 w-4 animate-spin mr-2" />
                         ) : null}
-                        {isCurrentPlan ? "Current Plan" : "Subscribe"}
+                        Subscribe
                       </Button>
                     )}
                   </CardFooter>

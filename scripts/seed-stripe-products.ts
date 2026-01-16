@@ -49,17 +49,17 @@ async function seedProducts() {
   const plans = [
     {
       name: 'Basic Plan',
-      description: 'Perfect for new sellers. List up to 25 products with 10% commission.',
+      description: 'Perfect for new sellers. List up to 50 products with 10% commission.',
       tier: 'basic',
       price: 999,
-      features: ['List up to 25 products', 'Priority support', '10% commission', 'Basic analytics'],
+      features: ['List up to 50 products', 'Priority support', '10% commission', 'Basic analytics'],
     },
     {
       name: 'Pro Plan',
-      description: 'For growing sellers. List up to 100 products with 8% commission.',
+      description: 'For growing sellers. List up to 200 products with 8% commission.',
       tier: 'pro',
       price: 2999,
-      features: ['List up to 100 products', 'Premium support', '8% commission', 'Advanced analytics', 'Featured listings'],
+      features: ['List up to 200 products', 'Premium support', '8% commission', 'Advanced analytics', 'Featured listings'],
     },
     {
       name: 'Premium Plan',
