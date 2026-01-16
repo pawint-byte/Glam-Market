@@ -1,0 +1,27 @@
+{
+  "name": "GlamMarket - Premium Beauty Marketplace",
+  "short_name": "GlamMarket",
+  "description": "Discover curated beauty products from independent sellers. Shop skincare, makeup, haircare, fragrance and wellness.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf4f9",
+  "theme_color": "#c9416b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "lifestyle", "beauty"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

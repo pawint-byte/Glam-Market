@@ -69,6 +69,12 @@ Preferred communication style: Simple, everyday language.
 - Social sharing buttons (Twitter, Facebook, Pinterest, LinkedIn, Email, Copy Link)
 - Product cards link to detail pages for improved user navigation
 
+**Progressive Web App (PWA)**
+- Web manifest with app metadata and icons (manifest.json)
+- Service worker for offline caching and SPA navigation fallback
+- Static assets cached for offline access
+- iOS and Android install support with theme color and app icons
+
 ## External Dependencies
 
 ### Database
