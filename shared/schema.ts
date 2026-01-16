@@ -11,7 +11,45 @@ export interface User {
   password: string;
   name: string;
   role: UserRole;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  subscriptionTier?: "free" | "basic" | "pro" | "premium";
+  subscriptionStatus?: "active" | "cancelled" | "past_due" | "trialing";
 }
+
+// Subscription tier details
+export const subscriptionTiers = {
+  free: {
+    name: "Free",
+    price: 0,
+    productLimit: 5,
+    commissionRate: 0.12,
+    features: ["List up to 5 products", "Standard support", "12% commission"],
+  },
+  basic: {
+    name: "Basic",
+    price: 9.99,
+    productLimit: 25,
+    commissionRate: 0.10,
+    features: ["List up to 25 products", "Priority support", "10% commission", "Basic analytics"],
+  },
+  pro: {
+    name: "Pro",
+    price: 29.99,
+    productLimit: 100,
+    commissionRate: 0.08,
+    features: ["List up to 100 products", "Premium support", "8% commission", "Advanced analytics", "Featured listings"],
+  },
+  premium: {
+    name: "Premium",
+    price: 79.99,
+    productLimit: -1,
+    commissionRate: 0.05,
+    features: ["Unlimited products", "Dedicated support", "5% commission", "Full analytics suite", "Priority featured listings", "Custom storefront"],
+  },
+} as const;
+
+export type SubscriptionTier = keyof typeof subscriptionTiers;
 
 export const insertUserSchema = z.object({
   email: z.string().email("Invalid email address"),

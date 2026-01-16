@@ -487,7 +487,16 @@ export class MemStorage implements IStorage {
     product: Product
   ): Promise<Order> {
     const id = randomUUID();
-    const commissionRate = 0.12;
+    const user = await this.getUser(product.sellerId);
+    const tier = user?.subscriptionTier || "free";
+    
+    const commissionRates: Record<string, number> = {
+      free: 0.12,
+      basic: 0.10,
+      pro: 0.08,
+      premium: 0.05,
+    };
+    const commissionRate = commissionRates[tier] || 0.12;
     const commission = product.price * commissionRate;
     const sellerGets = product.price - commission;
 
@@ -505,6 +514,26 @@ export class MemStorage implements IStorage {
     };
     this.orders.set(id, order);
     return order;
+  }
+
+  async updateUserStripeInfo(
+    userId: string,
+    info: {
+      stripeCustomerId?: string;
+      stripeSubscriptionId?: string;
+      subscriptionTier?: "free" | "basic" | "pro" | "premium";
+      subscriptionStatus?: "active" | "cancelled" | "past_due" | "trialing";
+    }
+  ): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+
+    const updatedUser: User = {
+      ...user,
+      ...info,
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
   }
 }
 

@@ -58,7 +58,9 @@ import {
   TrendingUp,
   Plus,
   Image as ImageIcon,
+  Crown,
 } from "lucide-react";
+import { Link } from "wouter";
 import { useState, useEffect } from "react";
 
 export default function Dashboard() {
@@ -184,13 +186,20 @@ export default function Dashboard() {
               </p>
             </div>
 
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button data-testid="button-add-product">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Product
+            <div className="flex gap-3">
+              <Link href="/subscription">
+                <Button variant="outline" data-testid="button-upgrade-plan">
+                  <Crown className="h-4 w-4 mr-2" />
+                  Upgrade Plan
                 </Button>
-              </DialogTrigger>
+              </Link>
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button data-testid="button-add-product">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Product
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="max-w-lg">
                 <DialogHeader>
                   <DialogTitle>Add New Product</DialogTitle>
@@ -344,7 +353,8 @@ export default function Dashboard() {
                   </form>
                 </Form>
               </DialogContent>
-            </Dialog>
+              </Dialog>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
