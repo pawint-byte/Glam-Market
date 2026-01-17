@@ -18,6 +18,7 @@ import Subscription from "@/pages/Subscription";
 import Registries from "@/pages/Registries";
 import RegistryDetail from "@/pages/RegistryDetail";
 import RegistryPublic from "@/pages/RegistryPublic";
+import Contact from "@/pages/Contact";
 
 function Router() {
   return (
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/registries" component={Registries} />
       <Route path="/registries/:id" component={RegistryDetail} />
       <Route path="/registry/:shareCode" component={RegistryPublic} />
+      <Route path="/contact" component={Contact} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -12,6 +12,7 @@ import {
   insertRegistrySchema,
   insertRegistryItemSchema,
   sendInvitationSchema,
+  insertContactSchema,
 } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { db } from "./db";
@@ -620,6 +621,23 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Mark item received error:", error);
       res.status(500).json({ message: "Failed to mark item as received" });
+    }
+  });
+
+  // Contact form submission
+  app.post("/api/contact", async (req: Request, res: Response) => {
+    try {
+      const result = insertContactSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      const submission = await storage.createContactSubmission(result.data);
+      res.json({ message: "Thank you for your message! We'll get back to you soon.", id: submission.id });
+    } catch (error) {
+      console.error("Contact form error:", error);
+      res.status(500).json({ message: "Failed to submit contact form" });
     }
   });
 

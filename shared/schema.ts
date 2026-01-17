@@ -214,3 +214,22 @@ export const sendInvitationSchema = z.object({
 });
 
 export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;
+
+// Contact form schema
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
+
+export const insertContactSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  subject: z.string().min(1, "Subject is required"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
+export type InsertContact = z.infer<typeof insertContactSchema>;

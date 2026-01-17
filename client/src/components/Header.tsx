@@ -56,6 +56,13 @@ export function Header() {
             >
               Shop
             </Link>
+            <Link
+              href="/contact"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="link-contact"
+            >
+              Contact
+            </Link>
             {isSeller && (
               <Link
                 href="/dashboard"
@@ -195,6 +202,14 @@ export function Header() {
                 data-testid="mobile-link-products"
               >
                 Shop
+              </Link>
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium hover:bg-accent rounded-md"
+                data-testid="mobile-link-contact"
+              >
+                Contact
               </Link>
               {isAuthenticated ? (
                 <>

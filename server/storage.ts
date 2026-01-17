@@ -10,6 +10,8 @@ import type {
   RegistryItem,
   InsertRegistryItem,
   RegistryInvitation,
+  ContactSubmission,
+  InsertContact,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -48,6 +50,9 @@ export interface IStorage {
 
   createInvitation(registryId: string, email: string): Promise<RegistryInvitation>;
   getInvitationsByRegistry(registryId: string): Promise<RegistryInvitation[]>;
+
+  createContactSubmission(contact: InsertContact): Promise<ContactSubmission>;
+  getContactSubmissions(): Promise<ContactSubmission[]>;
 }
 
 function generateShareCode(): string {
@@ -66,6 +71,7 @@ export class MemStorage implements IStorage {
   private registries: Map<string, Registry>;
   private registryItems: Map<string, RegistryItem>;
   private invitations: Map<string, RegistryInvitation>;
+  private contactSubmissions: Map<string, ContactSubmission>;
 
   constructor() {
     this.users = new Map();
@@ -74,6 +80,7 @@ export class MemStorage implements IStorage {
     this.registries = new Map();
     this.registryItems = new Map();
     this.invitations = new Map();
+    this.contactSubmissions = new Map();
     
     this.seedData();
   }
@@ -684,6 +691,23 @@ export class MemStorage implements IStorage {
   async getInvitationsByRegistry(registryId: string): Promise<RegistryInvitation[]> {
     return Array.from(this.invitations.values()).filter(
       (invitation) => invitation.registryId === registryId
+    );
+  }
+
+  async createContactSubmission(contact: InsertContact): Promise<ContactSubmission> {
+    const id = randomUUID();
+    const submission: ContactSubmission = {
+      ...contact,
+      id,
+      createdAt: new Date().toISOString(),
+    };
+    this.contactSubmissions.set(id, submission);
+    return submission;
+  }
+
+  async getContactSubmissions(): Promise<ContactSubmission[]> {
+    return Array.from(this.contactSubmissions.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 }
