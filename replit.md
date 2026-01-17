@@ -75,6 +75,20 @@ Preferred communication style: Simple, everyday language.
 - Static assets cached for offline access
 - iOS and Android install support with theme color and app icons
 
+**Gift Registry Feature**
+- Users can create gift registries for events (birthdays, weddings, baby showers, etc.)
+- Registry items support external URLs (Amazon, Etsy links) and custom images
+- Items have priority levels and track quantity vs quantity received
+- Public sharing via unique 8-character share codes
+- Guests can mark items as purchased without authentication
+- Routes: /registries, /registries/:id, /registry/:shareCode
+
+**Contact Form**
+- Public contact form for customer feedback and inquiries
+- Route: /contact
+- API endpoint: POST /api/contact
+- Submissions stored in memory (ContactSubmission schema)
+
 ## External Dependencies
 
 ### Database
