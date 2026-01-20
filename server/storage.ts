@@ -36,8 +36,11 @@ export interface IStorage {
   createOrder(
     buyerId: string,
     buyerName: string,
-    product: Product
+    product: Product,
+    stripeSessionId?: string
   ): Promise<Order>;
+  getOrdersByStripeSession(sessionId: string): Promise<Order[]>;
+  updateOrderPayment(orderId: string, paymentIntentId: string): Promise<Order | undefined>;
 
   getRegistriesByUser(userId: string): Promise<Registry[]>;
   getRegistry(id: string): Promise<Registry | undefined>;
@@ -555,7 +558,8 @@ export class MemStorage implements IStorage {
   async createOrder(
     buyerId: string,
     buyerName: string,
-    product: Product
+    product: Product,
+    stripeSessionId?: string
   ): Promise<Order> {
     const id = randomUUID();
     const user = await this.getUser(product.sellerId);
@@ -581,9 +585,28 @@ export class MemStorage implements IStorage {
       commission,
       sellerGets,
       status: "pending",
+      paymentStatus: "unpaid",
+      stripeSessionId,
       createdAt: new Date().toISOString(),
     };
     this.orders.set(id, order);
+    return order;
+  }
+
+  async getOrdersByStripeSession(sessionId: string): Promise<Order[]> {
+    return Array.from(this.orders.values()).filter(
+      (order) => order.stripeSessionId === sessionId
+    );
+  }
+
+  async updateOrderPayment(orderId: string, paymentIntentId: string): Promise<Order | undefined> {
+    const order = this.orders.get(orderId);
+    if (!order) return undefined;
+    
+    order.paymentStatus = "paid";
+    order.status = "paid";
+    order.stripePaymentIntentId = paymentIntentId;
+    this.orders.set(orderId, order);
     return order;
   }
 

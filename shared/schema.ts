@@ -112,7 +112,10 @@ export interface Order {
   amount: number;
   commission: number;
   sellerGets: number;
-  status: "pending" | "completed" | "cancelled";
+  status: "pending" | "paid" | "completed" | "cancelled";
+  paymentStatus: "unpaid" | "paid" | "refunded";
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
   createdAt: string;
 }
 
@@ -121,6 +124,21 @@ export const insertOrderSchema = z.object({
 });
 
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
+
+// Checkout session schema
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
+export const createCheckoutSchema = z.object({
+  items: z.array(z.object({
+    productId: z.string().min(1),
+    quantity: z.number().int().positive(),
+  })).min(1, "Cart cannot be empty"),
+});
+
+export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
 
 // Auth response
 export interface AuthResponse {

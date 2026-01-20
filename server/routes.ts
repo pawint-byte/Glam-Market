@@ -16,6 +16,7 @@ import {
   insertAffiliateProductSchema,
   insertAffiliatePlatformConfigSchema,
   affiliatePlatforms,
+  createCheckoutSchema,
   type AffiliatePlatform,
 } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
@@ -288,6 +289,136 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Get publishable key error:", error);
       res.status(500).json({ message: "Failed to get Stripe publishable key" });
+    }
+  });
+
+  // Create Stripe Checkout Session for product purchases
+  app.post("/api/checkout/create-session", authMiddleware, buyerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = createCheckoutSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+
+      const { items } = result.data;
+      const buyer = await storage.getUser(req.user!.id);
+      if (!buyer) {
+        return res.status(404).json({ message: "Buyer not found" });
+      }
+
+      // Fetch all products and validate
+      const lineItems = [];
+      const productsForOrder = [];
+      
+      for (const item of items) {
+        const product = await storage.getProduct(item.productId);
+        if (!product) {
+          return res.status(404).json({ message: `Product ${item.productId} not found` });
+        }
+        
+        for (let i = 0; i < item.quantity; i++) {
+          productsForOrder.push(product);
+        }
+        
+        lineItems.push({
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: product.title,
+              description: product.description.substring(0, 500),
+              images: product.imageUrl ? [product.imageUrl] : [],
+            },
+            unit_amount: Math.round(product.price * 100), // Convert to cents
+          },
+          quantity: item.quantity,
+        });
+      }
+
+      const stripe = await getUncachableStripeClient();
+      
+      // Determine base URL from host header or use protocol + host
+      const protocol = req.secure || req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http';
+      const host = req.headers.host || 'localhost:5000';
+      const baseUrl = `${protocol}://${host}`;
+      
+      // Create checkout session
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: lineItems,
+        mode: 'payment',
+        success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/cart`,
+        customer_email: buyer.email,
+        metadata: {
+          buyerId: req.user!.id,
+          buyerName: buyer.name,
+        },
+      });
+
+      // Create orders with pending status linked to session
+      const orderIds = [];
+      for (const product of productsForOrder) {
+        const order = await storage.createOrder(
+          req.user!.id,
+          buyer.name,
+          product,
+          session.id
+        );
+        orderIds.push(order.id);
+      }
+
+      res.json({ 
+        sessionId: session.id, 
+        url: session.url,
+        orderIds,
+      });
+    } catch (error) {
+      console.error("Create checkout session error:", error);
+      res.status(500).json({ message: "Failed to create checkout session" });
+    }
+  });
+
+  // Verify checkout session and update orders
+  app.get("/api/checkout/verify/:sessionId", authMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      
+      const stripe = await getUncachableStripeClient();
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      
+      // Security: Verify the session belongs to the requesting user
+      const sessionBuyerId = session.metadata?.buyerId;
+      if (sessionBuyerId !== req.user!.id) {
+        return res.status(403).json({ message: "Unauthorized to access this session" });
+      }
+      
+      if (session.payment_status === 'paid') {
+        // Update all orders linked to this session (only if they belong to this user)
+        const orders = await storage.getOrdersByStripeSession(sessionId);
+        let updatedCount = 0;
+        for (const order of orders) {
+          if (order.buyerId === req.user!.id) {
+            await storage.updateOrderPayment(order.id, session.payment_intent as string);
+            updatedCount++;
+          }
+        }
+        
+        res.json({ 
+          success: true, 
+          paymentStatus: session.payment_status,
+          orderCount: updatedCount,
+        });
+      } else {
+        res.json({ 
+          success: false, 
+          paymentStatus: session.payment_status,
+        });
+      }
+    } catch (error) {
+      console.error("Verify checkout error:", error);
+      res.status(500).json({ message: "Failed to verify checkout" });
     }
   });
 

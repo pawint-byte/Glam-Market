@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
@@ -8,8 +7,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { ShoppingBag, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { ShoppingBag, ArrowLeft, Loader2, CreditCard, Lock } from "lucide-react";
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("en-US", {
@@ -18,39 +17,43 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
+interface CheckoutSessionResponse {
+  sessionId: string;
+  url: string;
+  orderIds: string[];
+}
+
 export default function Checkout() {
-  const { items, total, clearCart } = useCart();
+  const { items, total } = useCart();
   const { isAuthenticated, isBuyer } = useAuth();
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [orderComplete, setOrderComplete] = useState(false);
-  const [orderIds, setOrderIds] = useState<string[]>([]);
 
-  const orderMutation = useMutation({
+  const checkoutMutation = useMutation({
     mutationFn: async () => {
-      const orders = [];
-      for (const item of items) {
-        for (let i = 0; i < item.quantity; i++) {
-          const res = await apiRequest("POST", "/api/orders", { productId: item.product.id });
-          const data = await res.json();
-          orders.push(data);
-        }
-      }
-      return orders;
+      const cartItems = items.map(item => ({
+        productId: item.product.id,
+        quantity: item.quantity,
+      }));
+      
+      const res = await apiRequest("POST", "/api/checkout/create-session", { items: cartItems });
+      const data: CheckoutSessionResponse = await res.json();
+      return data;
     },
-    onSuccess: (orders) => {
-      setOrderIds(orders.map((o) => o.orderId));
-      setOrderComplete(true);
-      clearCart();
-      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
-      toast({
-        title: "Order Placed Successfully!",
-        description: `${orders.length} item(s) ordered. Thank you for your purchase!`,
-      });
+    onSuccess: (data) => {
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast({
+          title: "Checkout Error",
+          description: "Failed to create checkout session",
+          variant: "destructive",
+        });
+      }
     },
     onError: (error: Error) => {
       toast({
-        title: "Order Failed",
+        title: "Checkout Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -73,44 +76,6 @@ export default function Checkout() {
               Switch to a buyer account to make purchases.
             </p>
             <Button onClick={() => navigate("/products")}>Back to Products</Button>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (orderComplete) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Header />
-        <main className="flex-1 flex items-center justify-center py-12 px-4">
-          <Card className="max-w-md w-full text-center p-8">
-            <CheckCircle className="h-16 w-16 mx-auto text-green-500 mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Order Confirmed!</h2>
-            <p className="text-muted-foreground mb-6">
-              Thank you for your purchase. You can view your orders in your account.
-            </p>
-            <div className="space-y-2 mb-6">
-              {orderIds.slice(0, 3).map((id) => (
-                <p key={id} className="text-sm text-muted-foreground">
-                  Order #{id.slice(0, 8).toUpperCase()}
-                </p>
-              ))}
-              {orderIds.length > 3 && (
-                <p className="text-sm text-muted-foreground">
-                  +{orderIds.length - 3} more orders
-                </p>
-              )}
-            </div>
-            <div className="flex gap-4 justify-center">
-              <Button variant="outline" onClick={() => navigate("/orders")} data-testid="button-view-orders">
-                View Orders
-              </Button>
-              <Button onClick={() => navigate("/products")} data-testid="button-continue-shopping">
-                Continue Shopping
-              </Button>
-            </div>
           </Card>
         </main>
         <Footer />
@@ -205,23 +170,30 @@ export default function Checkout() {
                 </div>
               </div>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col gap-4">
               <Button
                 className="w-full"
                 size="lg"
-                onClick={() => orderMutation.mutate()}
-                disabled={orderMutation.isPending}
+                onClick={() => checkoutMutation.mutate()}
+                disabled={checkoutMutation.isPending}
                 data-testid="button-place-order"
               >
-                {orderMutation.isPending ? (
+                {checkoutMutation.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
+                    Redirecting to payment...
                   </>
                 ) : (
-                  `Place Order - ${formatPrice(total)}`
+                  <>
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Pay with Stripe - {formatPrice(total)}
+                  </>
                 )}
               </Button>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Lock className="h-3 w-3" />
+                <span>Secure payment powered by Stripe</span>
+              </div>
             </CardFooter>
           </Card>
         </div>

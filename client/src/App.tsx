@@ -17,6 +17,7 @@ import Dashboard from "@/pages/Dashboard";
 import Orders from "@/pages/Orders";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
+import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import Subscription from "@/pages/Subscription";
 import Registries from "@/pages/Registries";
 import RegistryDetail from "@/pages/RegistryDetail";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/orders" component={Orders} />
       <Route path="/cart" component={Cart} />
       <Route path="/checkout" component={Checkout} />
+      <Route path="/checkout/success" component={CheckoutSuccess} />
       <Route path="/subscription" component={Subscription} />
       <Route path="/registries" component={Registries} />
       <Route path="/registries/:id" component={RegistryDetail} />
