@@ -13,6 +13,10 @@ import {
   insertRegistryItemSchema,
   sendInvitationSchema,
   insertContactSchema,
+  insertAffiliateProductSchema,
+  insertAffiliatePlatformConfigSchema,
+  affiliatePlatforms,
+  type AffiliatePlatform,
 } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { db } from "./db";
@@ -638,6 +642,195 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Contact form error:", error);
       res.status(500).json({ message: "Failed to submit contact form" });
+    }
+  });
+
+  // ===== AFFILIATE PRODUCTS =====
+
+  // Get all affiliate products (public)
+  app.get("/api/affiliate-products", async (req: Request, res: Response) => {
+    try {
+      const { platform, category } = req.query;
+      let products;
+      
+      if (platform && affiliatePlatforms.includes(platform as AffiliatePlatform)) {
+        products = await storage.getAffiliateProductsByPlatform(platform as AffiliatePlatform);
+      } else if (category && typeof category === "string") {
+        products = await storage.getAffiliateProductsByCategory(category);
+      } else {
+        products = await storage.getAffiliateProducts();
+      }
+      
+      res.json(products);
+    } catch (error) {
+      console.error("Get affiliate products error:", error);
+      res.status(500).json({ message: "Failed to get affiliate products" });
+    }
+  });
+
+  // Get single affiliate product (public)
+  app.get("/api/affiliate-products/:id", async (req: Request, res: Response) => {
+    try {
+      const product = await storage.getAffiliateProduct(req.params.id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Get affiliate product error:", error);
+      res.status(500).json({ message: "Failed to get product" });
+    }
+  });
+
+  // Track affiliate click and redirect (public)
+  app.get("/api/affiliate-products/:id/click", async (req: Request, res: Response) => {
+    try {
+      const product = await storage.incrementAffiliateProductClicks(req.params.id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json({ affiliateUrl: product.affiliateUrl, clicks: product.clicks });
+    } catch (error) {
+      console.error("Track affiliate click error:", error);
+      res.status(500).json({ message: "Failed to track click" });
+    }
+  });
+
+  // Create affiliate product (seller only)
+  app.post("/api/affiliate-products", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = insertAffiliateProductSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      
+      const config = await storage.getAffiliatePlatformConfig(result.data.platform);
+      let affiliateUrl = result.data.originalUrl;
+      
+      if (result.data.platform === "amazon") {
+        const tag = config?.affiliateTag || process.env.AMAZON_ASSOCIATE_TAG || "pawint-20";
+        if (result.data.asin) {
+          affiliateUrl = `https://www.amazon.com/dp/${result.data.asin}?tag=${tag}`;
+        } else {
+          const url = new URL(result.data.originalUrl);
+          url.searchParams.set("tag", tag);
+          affiliateUrl = url.toString();
+        }
+      }
+      
+      const product = await storage.createAffiliateProduct(result.data, affiliateUrl);
+      res.json(product);
+    } catch (error) {
+      console.error("Create affiliate product error:", error);
+      res.status(500).json({ message: "Failed to create affiliate product" });
+    }
+  });
+
+  // Update affiliate product (seller only)
+  app.patch("/api/affiliate-products/:id", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = insertAffiliateProductSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      
+      const product = await storage.updateAffiliateProduct(req.params.id, result.data);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Update affiliate product error:", error);
+      res.status(500).json({ message: "Failed to update product" });
+    }
+  });
+
+  // Delete affiliate product (seller only)
+  app.delete("/api/affiliate-products/:id", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const deleted = await storage.deleteAffiliateProduct(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json({ message: "Product deleted" });
+    } catch (error) {
+      console.error("Delete affiliate product error:", error);
+      res.status(500).json({ message: "Failed to delete product" });
+    }
+  });
+
+  // ===== AFFILIATE PLATFORM CONFIGS =====
+
+  // Get all platform configs (seller only)
+  app.get("/api/affiliate-configs", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const configs = await storage.getAffiliatePlatformConfigs();
+      res.json(configs);
+    } catch (error) {
+      console.error("Get affiliate configs error:", error);
+      res.status(500).json({ message: "Failed to get configs" });
+    }
+  });
+
+  // Create platform config (seller only)
+  app.post("/api/affiliate-configs", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = insertAffiliatePlatformConfigSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      
+      const existingConfig = await storage.getAffiliatePlatformConfig(result.data.platform);
+      if (existingConfig) {
+        return res.status(400).json({ message: "Config for this platform already exists" });
+      }
+      
+      const config = await storage.createAffiliatePlatformConfig(result.data);
+      res.json(config);
+    } catch (error) {
+      console.error("Create affiliate config error:", error);
+      res.status(500).json({ message: "Failed to create config" });
+    }
+  });
+
+  // Update platform config (seller only)
+  app.patch("/api/affiliate-configs/:id", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const result = insertAffiliatePlatformConfigSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error.errors[0]?.message || "Invalid input" 
+        });
+      }
+      
+      const config = await storage.updateAffiliatePlatformConfig(req.params.id, result.data);
+      if (!config) {
+        return res.status(404).json({ message: "Config not found" });
+      }
+      res.json(config);
+    } catch (error) {
+      console.error("Update affiliate config error:", error);
+      res.status(500).json({ message: "Failed to update config" });
+    }
+  });
+
+  // Delete platform config (seller only)
+  app.delete("/api/affiliate-configs/:id", authMiddleware, sellerOnly, async (req: AuthRequest, res: Response) => {
+    try {
+      const deleted = await storage.deleteAffiliatePlatformConfig(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Config not found" });
+      }
+      res.json({ message: "Config deleted" });
+    } catch (error) {
+      console.error("Delete affiliate config error:", error);
+      res.status(500).json({ message: "Failed to delete config" });
     }
   });
 

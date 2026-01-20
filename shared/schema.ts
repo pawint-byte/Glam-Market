@@ -233,3 +233,65 @@ export const insertContactSchema = z.object({
 });
 
 export type InsertContact = z.infer<typeof insertContactSchema>;
+
+// Affiliate platforms
+export const affiliatePlatforms = [
+  "amazon",
+  "sephora",
+  "ulta",
+  "target",
+  "walmart",
+] as const;
+
+export type AffiliatePlatform = typeof affiliatePlatforms[number];
+
+// Affiliate platform configuration
+export interface AffiliatePlatformConfig {
+  id: string;
+  platform: AffiliatePlatform;
+  affiliateTag: string;
+  commissionRate: number;
+  cookieDuration: string;
+  isActive: boolean;
+}
+
+export const insertAffiliatePlatformConfigSchema = z.object({
+  platform: z.enum(affiliatePlatforms),
+  affiliateTag: z.string().min(1, "Affiliate tag is required"),
+  commissionRate: z.number().min(0).max(100),
+  cookieDuration: z.string().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export type InsertAffiliatePlatformConfig = z.infer<typeof insertAffiliatePlatformConfigSchema>;
+
+// Affiliate product schema
+export interface AffiliateProduct {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  category: string;
+  platform: AffiliatePlatform;
+  originalUrl: string;
+  affiliateUrl: string;
+  asin?: string;
+  isActive: boolean;
+  clicks: number;
+  createdAt: string;
+}
+
+export const insertAffiliateProductSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.number().positive("Price must be positive"),
+  imageUrl: z.string().url("Invalid image URL"),
+  category: z.string().min(1, "Category is required"),
+  platform: z.enum(affiliatePlatforms),
+  originalUrl: z.string().url("Invalid product URL"),
+  asin: z.string().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export type InsertAffiliateProduct = z.infer<typeof insertAffiliateProductSchema>;

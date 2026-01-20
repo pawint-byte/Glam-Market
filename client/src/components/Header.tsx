@@ -12,6 +12,7 @@ import {
   LogOut,
   LayoutDashboard,
   Gift,
+  Link2,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -119,13 +120,22 @@ export function Header() {
                     </div>
                     <DropdownMenuSeparator />
                     {isSeller && (
-                      <DropdownMenuItem
-                        onClick={() => navigate("/dashboard")}
-                        data-testid="menu-dashboard"
-                      >
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        Dashboard
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuItem
+                          onClick={() => navigate("/dashboard")}
+                          data-testid="menu-dashboard"
+                        >
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          Dashboard
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => navigate("/affiliate-admin")}
+                          data-testid="menu-affiliate"
+                        >
+                          <Link2 className="mr-2 h-4 w-4" />
+                          Affiliate Products
+                        </DropdownMenuItem>
+                      </>
                     )}
                     <DropdownMenuItem
                       onClick={() => navigate("/orders")}

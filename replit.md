@@ -89,6 +89,17 @@ Preferred communication style: Simple, everyday language.
 - API endpoint: POST /api/contact
 - Submissions stored in memory (ContactSubmission schema)
 
+**Affiliate Products System**
+- Multi-platform affiliate product integration (Amazon, Sephora, Ulta, Target, Walmart)
+- Amazon Associates integration with tag: pawint-20
+- Affiliate products displayed on homepage in "Top Picks from Amazon" section
+- Click tracking for affiliate links
+- Seller admin page for managing affiliate products (/affiliate-admin)
+- Platform config system for managing affiliate tags per retailer
+- Affiliate URLs automatically include tracking tags
+- Routes: /affiliate-admin (seller only)
+- API endpoints: GET /api/affiliate-products, POST/PATCH/DELETE for seller management
+
 ## External Dependencies
 
 ### Database

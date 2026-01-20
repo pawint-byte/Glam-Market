@@ -19,6 +19,7 @@ import Registries from "@/pages/Registries";
 import RegistryDetail from "@/pages/RegistryDetail";
 import RegistryPublic from "@/pages/RegistryPublic";
 import Contact from "@/pages/Contact";
+import AffiliateAdmin from "@/pages/AffiliateAdmin";
 
 function Router() {
   return (
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/registries/:id" component={RegistryDetail} />
       <Route path="/registry/:shareCode" component={RegistryPublic} />
       <Route path="/contact" component={Contact} />
+      <Route path="/affiliate-admin" component={AffiliateAdmin} />
       <Route component={NotFound} />
     </Switch>
   );

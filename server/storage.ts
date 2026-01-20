@@ -12,6 +12,11 @@ import type {
   RegistryInvitation,
   ContactSubmission,
   InsertContact,
+  AffiliateProduct,
+  InsertAffiliateProduct,
+  AffiliatePlatformConfig,
+  InsertAffiliatePlatformConfig,
+  AffiliatePlatform,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -53,6 +58,23 @@ export interface IStorage {
 
   createContactSubmission(contact: InsertContact): Promise<ContactSubmission>;
   getContactSubmissions(): Promise<ContactSubmission[]>;
+
+  // Affiliate products
+  getAffiliateProducts(): Promise<AffiliateProduct[]>;
+  getAffiliateProductsByPlatform(platform: AffiliatePlatform): Promise<AffiliateProduct[]>;
+  getAffiliateProductsByCategory(category: string): Promise<AffiliateProduct[]>;
+  getAffiliateProduct(id: string): Promise<AffiliateProduct | undefined>;
+  createAffiliateProduct(product: InsertAffiliateProduct, affiliateUrl: string): Promise<AffiliateProduct>;
+  updateAffiliateProduct(id: string, product: Partial<InsertAffiliateProduct>): Promise<AffiliateProduct | undefined>;
+  deleteAffiliateProduct(id: string): Promise<boolean>;
+  incrementAffiliateProductClicks(id: string): Promise<AffiliateProduct | undefined>;
+
+  // Affiliate platform configs
+  getAffiliatePlatformConfigs(): Promise<AffiliatePlatformConfig[]>;
+  getAffiliatePlatformConfig(platform: AffiliatePlatform): Promise<AffiliatePlatformConfig | undefined>;
+  createAffiliatePlatformConfig(config: InsertAffiliatePlatformConfig): Promise<AffiliatePlatformConfig>;
+  updateAffiliatePlatformConfig(id: string, config: Partial<InsertAffiliatePlatformConfig>): Promise<AffiliatePlatformConfig | undefined>;
+  deleteAffiliatePlatformConfig(id: string): Promise<boolean>;
 }
 
 function generateShareCode(): string {
@@ -72,6 +94,8 @@ export class MemStorage implements IStorage {
   private registryItems: Map<string, RegistryItem>;
   private invitations: Map<string, RegistryInvitation>;
   private contactSubmissions: Map<string, ContactSubmission>;
+  private affiliateProducts: Map<string, AffiliateProduct>;
+  private affiliatePlatformConfigs: Map<string, AffiliatePlatformConfig>;
 
   constructor() {
     this.users = new Map();
@@ -81,8 +105,11 @@ export class MemStorage implements IStorage {
     this.registryItems = new Map();
     this.invitations = new Map();
     this.contactSubmissions = new Map();
+    this.affiliateProducts = new Map();
+    this.affiliatePlatformConfigs = new Map();
     
     this.seedData();
+    this.seedAffiliateData();
   }
 
   private seedData() {
@@ -709,6 +736,217 @@ export class MemStorage implements IStorage {
     return Array.from(this.contactSubmissions.values()).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
+  }
+
+  private seedAffiliateData() {
+    const amazonConfig: AffiliatePlatformConfig = {
+      id: randomUUID(),
+      platform: "amazon",
+      affiliateTag: process.env.AMAZON_ASSOCIATE_TAG || "pawint-20",
+      commissionRate: 10,
+      cookieDuration: "24 hours",
+      isActive: true,
+    };
+    this.affiliatePlatformConfigs.set(amazonConfig.id, amazonConfig);
+
+    const sampleAffiliateProducts: Omit<AffiliateProduct, "id" | "affiliateUrl" | "clicks" | "createdAt">[] = [
+      {
+        title: "Dyson Airwrap Multi-Styler",
+        description: "Complete styling tool that curls, waves, smooths, and dries with no extreme heat. Engineered for multiple hair types.",
+        price: 599.99,
+        imageUrl: "https://images.unsplash.com/photo-1522338140262-f46f5913618a?w=400",
+        category: "Haircare",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B0BXTYFXHQ",
+        asin: "B0BXTYFXHQ",
+        isActive: true,
+      },
+      {
+        title: "CeraVe Hydrating Facial Cleanser",
+        description: "Daily face wash for dry skin with hyaluronic acid and ceramides. Fragrance-free and non-comedogenic.",
+        price: 16.99,
+        imageUrl: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400",
+        category: "Skincare",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B01MSSDEPK",
+        asin: "B01MSSDEPK",
+        isActive: true,
+      },
+      {
+        title: "Rare Beauty Soft Pinch Liquid Blush",
+        description: "Weightless, long-lasting liquid blush that blends and builds beautifully for a soft, healthy flush.",
+        price: 23.00,
+        imageUrl: "https://images.unsplash.com/photo-1596704017254-9b121068fb31?w=400",
+        category: "Makeup",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B08HY8HZXQ",
+        asin: "B08HY8HZXQ",
+        isActive: true,
+      },
+      {
+        title: "Olaplex No. 3 Hair Perfector",
+        description: "At-home treatment that reduces breakage and visibly strengthens hair. Use once a week for best results.",
+        price: 30.00,
+        imageUrl: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=400",
+        category: "Haircare",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B00SNM5US4",
+        asin: "B00SNM5US4",
+        isActive: true,
+      },
+      {
+        title: "The Ordinary Niacinamide 10% + Zinc 1%",
+        description: "High-strength vitamin and mineral blemish formula that targets the look of blemishes and congestion.",
+        price: 11.90,
+        imageUrl: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400",
+        category: "Skincare",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B06W55G5TN",
+        asin: "B06W55G5TN",
+        isActive: true,
+      },
+      {
+        title: "Sol de Janeiro Brazilian Bum Bum Cream",
+        description: "Fast-absorbing body cream with cupuaçu butter that helps tighten and smooth skin while providing deep hydration.",
+        price: 48.00,
+        imageUrl: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400",
+        category: "Wellness",
+        platform: "amazon",
+        originalUrl: "https://www.amazon.com/dp/B01LYCMMXB",
+        asin: "B01LYCMMXB",
+        isActive: true,
+      },
+    ];
+
+    sampleAffiliateProducts.forEach((product) => {
+      const id = randomUUID();
+      const affiliateUrl = this.generateAffiliateUrl(product.platform, product.originalUrl, product.asin);
+      this.affiliateProducts.set(id, {
+        ...product,
+        id,
+        affiliateUrl,
+        clicks: 0,
+        createdAt: new Date().toISOString(),
+      });
+    });
+  }
+
+  private generateAffiliateUrl(platform: AffiliatePlatform, originalUrl: string, asin?: string): string {
+    const config = Array.from(this.affiliatePlatformConfigs.values()).find(c => c.platform === platform);
+    
+    switch (platform) {
+      case "amazon":
+        const tag = config?.affiliateTag || process.env.AMAZON_ASSOCIATE_TAG || "pawint-20";
+        if (asin) {
+          return `https://www.amazon.com/dp/${asin}?tag=${tag}`;
+        }
+        const url = new URL(originalUrl);
+        url.searchParams.set("tag", tag);
+        return url.toString();
+      case "sephora":
+      case "ulta":
+      case "target":
+      case "walmart":
+        return originalUrl;
+      default:
+        return originalUrl;
+    }
+  }
+
+  async getAffiliateProducts(): Promise<AffiliateProduct[]> {
+    return Array.from(this.affiliateProducts.values()).filter(p => p.isActive).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }
+
+  async getAffiliateProductsByPlatform(platform: AffiliatePlatform): Promise<AffiliateProduct[]> {
+    return Array.from(this.affiliateProducts.values()).filter(
+      (product) => product.platform === platform && product.isActive
+    );
+  }
+
+  async getAffiliateProductsByCategory(category: string): Promise<AffiliateProduct[]> {
+    return Array.from(this.affiliateProducts.values()).filter(
+      (product) => product.category === category && product.isActive
+    );
+  }
+
+  async getAffiliateProduct(id: string): Promise<AffiliateProduct | undefined> {
+    return this.affiliateProducts.get(id);
+  }
+
+  async createAffiliateProduct(product: InsertAffiliateProduct, affiliateUrl: string): Promise<AffiliateProduct> {
+    const id = randomUUID();
+    const newProduct: AffiliateProduct = {
+      ...product,
+      id,
+      affiliateUrl,
+      clicks: 0,
+      createdAt: new Date().toISOString(),
+    };
+    this.affiliateProducts.set(id, newProduct);
+    return newProduct;
+  }
+
+  async updateAffiliateProduct(id: string, product: Partial<InsertAffiliateProduct>): Promise<AffiliateProduct | undefined> {
+    const existing = this.affiliateProducts.get(id);
+    if (!existing) return undefined;
+    
+    let affiliateUrl = existing.affiliateUrl;
+    if (product.originalUrl || product.asin || product.platform) {
+      affiliateUrl = this.generateAffiliateUrl(
+        product.platform || existing.platform,
+        product.originalUrl || existing.originalUrl,
+        product.asin || existing.asin
+      );
+    }
+    
+    const updated: AffiliateProduct = { ...existing, ...product, affiliateUrl };
+    this.affiliateProducts.set(id, updated);
+    return updated;
+  }
+
+  async deleteAffiliateProduct(id: string): Promise<boolean> {
+    return this.affiliateProducts.delete(id);
+  }
+
+  async incrementAffiliateProductClicks(id: string): Promise<AffiliateProduct | undefined> {
+    const existing = this.affiliateProducts.get(id);
+    if (!existing) return undefined;
+    const updated: AffiliateProduct = { ...existing, clicks: existing.clicks + 1 };
+    this.affiliateProducts.set(id, updated);
+    return updated;
+  }
+
+  async getAffiliatePlatformConfigs(): Promise<AffiliatePlatformConfig[]> {
+    return Array.from(this.affiliatePlatformConfigs.values());
+  }
+
+  async getAffiliatePlatformConfig(platform: AffiliatePlatform): Promise<AffiliatePlatformConfig | undefined> {
+    return Array.from(this.affiliatePlatformConfigs.values()).find(c => c.platform === platform);
+  }
+
+  async createAffiliatePlatformConfig(config: InsertAffiliatePlatformConfig): Promise<AffiliatePlatformConfig> {
+    const id = randomUUID();
+    const newConfig: AffiliatePlatformConfig = {
+      ...config,
+      id,
+      cookieDuration: config.cookieDuration || "24 hours",
+    };
+    this.affiliatePlatformConfigs.set(id, newConfig);
+    return newConfig;
+  }
+
+  async updateAffiliatePlatformConfig(id: string, config: Partial<InsertAffiliatePlatformConfig>): Promise<AffiliatePlatformConfig | undefined> {
+    const existing = this.affiliatePlatformConfigs.get(id);
+    if (!existing) return undefined;
+    const updated: AffiliatePlatformConfig = { ...existing, ...config };
+    this.affiliatePlatformConfigs.set(id, updated);
+    return updated;
+  }
+
+  async deleteAffiliatePlatformConfig(id: string): Promise<boolean> {
+    return this.affiliatePlatformConfigs.delete(id);
   }
 }
 

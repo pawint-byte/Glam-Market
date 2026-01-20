@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { CategoryPills } from "@/components/CategoryPills";
 import { ProductGrid } from "@/components/ProductGrid";
+import { AffiliatePicks } from "@/components/AffiliatePicks";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,12 @@ export default function Home() {
             />
           </div>
         </section>
+
+        <AffiliatePicks 
+          limit={6}
+          title="Top Picks from Amazon"
+          subtitle="Shop these curated beauty products from Amazon"
+        />
 
         <section className="py-16 bg-muted/50">
           <div className="mx-auto max-w-7xl px-4">

@@ -40,3 +40,8 @@ waitForPort = 5000
 
 [agent]
 integrations = ["stripe:2.0.0"]
+
+[userenv]
+
+[userenv.shared]
+AMAZON_ASSOCIATE_TAG = "pawint-20"
