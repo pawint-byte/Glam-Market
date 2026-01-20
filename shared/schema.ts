@@ -255,6 +255,7 @@ export type InsertContact = z.infer<typeof insertContactSchema>;
 // Affiliate platforms
 export const affiliatePlatforms = [
   "amazon",
+  "etsy",
   "sephora",
   "ulta",
   "target",

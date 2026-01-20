@@ -866,6 +866,12 @@ export class MemStorage implements IStorage {
         const url = new URL(originalUrl);
         url.searchParams.set("tag", tag);
         return url.toString();
+      case "etsy":
+        // Etsy uses Awin for affiliate tracking
+        // Format: https://www.awin1.com/cread.php?awinmid=6220&awinaffid=PUBLISHER_ID&ued=ENCODED_URL
+        const etsyPublisherId = config?.affiliateTag || process.env.ETSY_AWIN_PUBLISHER_ID || "2735710";
+        const encodedUrl = encodeURIComponent(originalUrl);
+        return `https://www.awin1.com/cread.php?awinmid=6220&awinaffid=${etsyPublisherId}&ued=${encodedUrl}`;
       case "sephora":
       case "ulta":
       case "target":
