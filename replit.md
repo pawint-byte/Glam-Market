@@ -100,8 +100,9 @@ Preferred communication style: Simple, everyday language.
 - Cart cleared after successful order placement
 
 **Affiliate Products System**
-- Multi-platform affiliate product integration (Amazon, Sephora, Ulta, Target, Walmart)
+- Multi-platform affiliate product integration (Amazon, Etsy, Sephora, Ulta, Target, Walmart)
 - Amazon Associates integration with tag: pawint-20
+- Etsy integration via Awin with publisher ID: 2735710 (Format: awin1.com/cread.php?awinmid=6220&awinaffid=PUBLISHER_ID&ued=ENCODED_URL)
 - Affiliate products displayed on homepage in "Top Picks from Amazon" section
 - Click tracking for affiliate links
 - Seller admin page for managing affiliate products (/affiliate-admin)
@@ -109,6 +110,7 @@ Preferred communication style: Simple, everyday language.
 - Affiliate URLs automatically include tracking tags
 - Routes: /affiliate-admin (seller only)
 - API endpoints: GET /api/affiliate-products, POST/PATCH/DELETE for seller management
+- Environment variables: AMAZON_ASSOCIATE_TAG, ETSY_AWIN_PUBLISHER_ID
 
 ## External Dependencies
 

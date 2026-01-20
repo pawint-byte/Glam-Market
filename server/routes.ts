@@ -849,6 +849,10 @@ export async function registerRoutes(
           url.searchParams.set("tag", tag);
           affiliateUrl = url.toString();
         }
+      } else if (result.data.platform === "etsy") {
+        const etsyPublisherId = config?.affiliateTag || process.env.ETSY_AWIN_PUBLISHER_ID || "2735710";
+        const encodedUrl = encodeURIComponent(result.data.originalUrl);
+        affiliateUrl = `https://www.awin1.com/cread.php?awinmid=6220&awinaffid=${etsyPublisherId}&ued=${encodedUrl}`;
       }
       
       const product = await storage.createAffiliateProduct(result.data, affiliateUrl);
