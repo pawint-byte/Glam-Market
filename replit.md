@@ -89,6 +89,16 @@ Preferred communication style: Simple, everyday language.
 - API endpoint: POST /api/contact
 - Submissions stored in memory (ContactSubmission schema)
 
+**Shopping Cart & Checkout**
+- CartContext (client/src/lib/cart.tsx) manages cart state with localStorage persistence
+- Cart stored in localStorage under key: glammarket_cart
+- Users can add items to cart without authentication
+- Cart page (/cart) shows items, quantities, totals with update/remove options
+- Checkout page (/checkout) requires buyer authentication
+- Sellers cannot make purchases (checkout restricted to buyers only)
+- Orders created via POST /api/orders on successful checkout
+- Cart cleared after successful order placement
+
 **Affiliate Products System**
 - Multi-platform affiliate product integration (Amazon, Sephora, Ulta, Target, Walmart)
 - Amazon Associates integration with tag: pawint-20
