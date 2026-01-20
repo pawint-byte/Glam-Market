@@ -19,18 +19,20 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-
-  useEffect(() => {
-    const savedCart = localStorage.getItem("glammarket_cart");
-    if (savedCart) {
-      try {
-        setItems(JSON.parse(savedCart));
-      } catch {
-        localStorage.removeItem("glammarket_cart");
+  const [items, setItems] = useState<CartItem[]>(() => {
+    // Initialize from localStorage synchronously to avoid race condition
+    if (typeof window !== "undefined") {
+      const savedCart = localStorage.getItem("glammarket_cart");
+      if (savedCart) {
+        try {
+          return JSON.parse(savedCart);
+        } catch {
+          localStorage.removeItem("glammarket_cart");
+        }
       }
     }
-  }, []);
+    return [];
+  });
 
   useEffect(() => {
     localStorage.setItem("glammarket_cart", JSON.stringify(items));
