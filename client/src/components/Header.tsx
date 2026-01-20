@@ -1,11 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
 import { useTheme } from "@/lib/theme";
 import {
   Sun,
   Moon,
   ShoppingBag,
+  ShoppingCart,
   Menu,
   X,
   User,
@@ -23,11 +25,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { getInitials } from "@/lib/utils";
 
 export function Header() {
   const { theme, toggleTheme } = useTheme();
   const { user, isAuthenticated, isSeller, logout } = useAuth();
+  const { itemCount } = useCart();
   const [, navigate] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -89,6 +93,23 @@ export function Header() {
                 <Sun className="h-5 w-5" />
               )}
             </Button>
+
+            <Link href="/cart">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative"
+                aria-label="Shopping cart"
+                data-testid="button-cart"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium" data-testid="text-cart-count">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
 
             <div className="hidden md:flex items-center gap-2">
               {isAuthenticated ? (
@@ -212,6 +233,19 @@ export function Header() {
                 data-testid="mobile-link-products"
               >
                 Shop
+              </Link>
+              <Link
+                href="/cart"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium hover:bg-accent rounded-md flex items-center gap-2"
+                data-testid="mobile-link-cart"
+              >
+                Cart
+                {itemCount > 0 && (
+                  <span className="inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-full bg-primary text-primary-foreground text-xs font-medium">
+                    {itemCount}
+                  </span>
+                )}
               </Link>
               <Link
                 href="/contact"

@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRoute, useLocation } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -9,10 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/lib/auth";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { ShoppingCart, ArrowLeft, Store, Share2 } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { ShoppingCart, ArrowLeft, Store, Share2, Check } from "lucide-react";
 import type { Product } from "@shared/schema";
+import { useState } from "react";
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("en-US", {
@@ -24,8 +24,9 @@ function formatPrice(price: number) {
 export default function ProductDetail() {
   const [match, params] = useRoute("/product/:id");
   const [, navigate] = useLocation();
-  const { user, token } = useAuth();
+  const { addItem } = useCart();
   const { toast } = useToast();
+  const [added, setAdded] = useState(false);
 
   const productId = params?.id;
 
@@ -34,49 +35,15 @@ export default function ProductDetail() {
     enabled: !!productId,
   });
 
-  const orderMutation = useMutation({
-    mutationFn: async (productId: string) => {
-      const res = await apiRequest("POST", "/api/orders", { productId });
-      return res.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Order Placed!",
-        description: `Order #${data.orderId.slice(0, 8)} confirmed. Total: ${formatPrice(data.total)}`,
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Order Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleBuyNow = () => {
-    if (!token) {
-      toast({
-        title: "Please Sign In",
-        description: "You need to be logged in to make a purchase.",
-        variant: "destructive",
-      });
-      navigate("/login");
-      return;
-    }
-
-    if (user?.role !== "buyer") {
-      toast({
-        title: "Buyers Only",
-        description: "Switch to a buyer account to make purchases.",
-        variant: "destructive",
-      });
-      return;
-    }
-
+  const handleAddToCart = () => {
     if (product) {
-      orderMutation.mutate(product.id);
+      addItem(product);
+      setAdded(true);
+      toast({
+        title: "Added to Cart",
+        description: `${product.title} has been added to your cart.`,
+      });
+      setTimeout(() => setAdded(false), 2000);
     }
   };
 
@@ -196,12 +163,20 @@ export default function ProductDetail() {
               <Button
                 className="w-full"
                 size="lg"
-                onClick={handleBuyNow}
-                disabled={orderMutation.isPending}
-                data-testid="button-buy-now"
+                onClick={handleAddToCart}
+                data-testid="button-add-to-cart"
               >
-                <ShoppingCart className="mr-2 h-5 w-5" />
-                {orderMutation.isPending ? "Processing..." : "Buy Now"}
+                {added ? (
+                  <>
+                    <Check className="mr-2 h-5 w-5" />
+                    Added to Cart
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="mr-2 h-5 w-5" />
+                    Add to Cart
+                  </>
+                )}
               </Button>
 
               <div className="pt-4 border-t">

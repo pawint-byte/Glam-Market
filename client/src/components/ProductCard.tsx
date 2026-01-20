@@ -95,7 +95,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
               data-testid={`button-add-to-cart-${product.id}`}
             >
               <ShoppingCart className="h-4 w-4 mr-1" />
-              Buy
+              Add to Cart
             </Button>
           )}
         </div>
