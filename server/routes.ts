@@ -343,9 +343,9 @@ export async function registerRoutes(
       const host = req.headers.host || 'localhost:5000';
       const baseUrl = `${protocol}://${host}`;
       
-      // Create checkout session
+      // Create checkout session with card and crypto (stablecoin) payment options
       const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
+        payment_method_types: ['card', 'crypto'],
         line_items: lineItems,
         mode: 'payment',
         success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -517,7 +517,7 @@ export async function registerRoutes(
       
       const session = await stripe.checkout.sessions.create({
         customer: customerId,
-        payment_method_types: ['card'],
+        payment_method_types: ['card', 'crypto'],
         line_items: [{ price: priceId, quantity: 1 }],
         mode: 'subscription',
         success_url: `${baseUrl}/subscription?success=true&tier=${tier}`,
