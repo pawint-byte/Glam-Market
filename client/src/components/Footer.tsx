@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { ShoppingBag, Shield, CreditCard, Award } from "lucide-react";
+import { ShoppingBag, Shield, CreditCard, Award, Wallet } from "lucide-react";
+import { SiVisa, SiMastercard, SiBitcoin, SiEthereum, SiStripe } from "react-icons/si";
 
 export function Footer() {
   return (
@@ -15,6 +16,16 @@ export function Footer() {
               Discover curated beauty products from independent sellers with
               transparent pricing and secure payments.
             </p>
+            <div className="pt-2">
+              <p className="text-xs text-muted-foreground mb-2">We Accept</p>
+              <div className="flex items-center gap-3 flex-wrap">
+                <SiVisa className="h-6 w-8 text-muted-foreground" />
+                <SiMastercard className="h-5 w-5 text-muted-foreground" />
+                <SiBitcoin className="h-5 w-5 text-muted-foreground" />
+                <SiEthereum className="h-5 w-5 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">USDC</span>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -69,7 +80,11 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2 text-muted-foreground">
                 <CreditCard className="h-4 w-4 text-primary" />
-                Protected Transactions
+                Cards & Crypto Accepted
+              </li>
+              <li className="flex items-center gap-2 text-muted-foreground">
+                <Wallet className="h-4 w-4 text-primary" />
+                BTC, ETH & USDC
               </li>
               <li className="flex items-center gap-2 text-muted-foreground">
                 <Award className="h-4 w-4 text-primary" />

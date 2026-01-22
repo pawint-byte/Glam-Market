@@ -80,14 +80,25 @@ Preferred communication style: Simple, everyday language.
 - QR code links to app URL with GlamMarket branding (pink color)
 - Download button saves QR code as PNG image
 - Share button uses native sharing or copies link to clipboard
-- FAQ section with 6 common questions about:
+- FAQ section with 9 common questions about:
   - Using the QR code
   - Installing as PWA on mobile
+  - Payment methods accepted (cards and crypto)
+  - How crypto payments work
+  - Supported cryptocurrencies (USDC, BTC, ETH)
+  - Payment security (Stripe and blockchain)
   - Commission rates and transparency
   - Becoming a seller
-  - Payment security (Stripe)
   - Affiliate products
 - Component: client/src/components/QRCodeSection.tsx
+
+**Crypto Payments**
+- Stripe native crypto/stablecoin payments enabled
+- Supports USDC on Ethereum, Polygon, Solana, Arbitrum, Base
+- BTC and ETH via Crypto.com partnership (enable in Stripe Dashboard)
+- Payment method types: ['card', 'crypto'] in checkout sessions
+- Footer displays payment method icons (Visa, Mastercard, Bitcoin, Ethereum, USDC)
+- Trust & Safety section mentions crypto acceptance
 
 **Gift Registry Feature**
 - Users can create gift registries for events (birthdays, weddings, baby showers, etc.)

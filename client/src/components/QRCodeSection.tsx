@@ -149,16 +149,28 @@ export function FAQSection() {
       answer: "Yes! GlamMarket is a Progressive Web App (PWA). On iPhone, tap the Share button and select 'Add to Home Screen'. On Android, tap the menu button and select 'Install App' or 'Add to Home Screen'."
     },
     {
+      question: "What payment methods do you accept?",
+      answer: "We accept all major credit and debit cards (Visa, Mastercard, American Express) as well as cryptocurrency payments including stablecoins like USDC. You can also pay with Bitcoin and Ethereum through our Crypto.com integration."
+    },
+    {
+      question: "How do crypto payments work?",
+      answer: "At checkout, select the crypto payment option. You'll connect your crypto wallet (like MetaMask or Coinbase Wallet) and pay with stablecoins (USDC) or cryptocurrencies (BTC, ETH). The payment is processed securely through Stripe and settles instantly."
+    },
+    {
+      question: "Which cryptocurrencies can I use?",
+      answer: "We support stablecoin payments (USDC) on multiple networks including Ethereum, Polygon, Solana, Arbitrum, and Base. Bitcoin (BTC) and Ethereum (ETH) are also accepted through our Crypto.com partnership."
+    },
+    {
+      question: "Is my payment secure?",
+      answer: "Absolutely! All payments are processed through Stripe, a leading payment processor trusted by millions of businesses worldwide. Your card details are encrypted and crypto transactions are verified on the blockchain. We never store your payment information on our servers."
+    },
+    {
       question: "What is the 12% commission?",
       answer: "GlamMarket charges a transparent 12% commission on sales. This means 88% of each sale goes directly to the seller. Sellers can reduce their commission rate by upgrading to premium subscription tiers."
     },
     {
       question: "How do I become a seller?",
       answer: "Click 'Start Selling Today' and create a seller account. You can start listing products immediately with our free tier. Upgrade anytime to unlock more product slots and lower commission rates."
-    },
-    {
-      question: "Is my payment secure?",
-      answer: "Absolutely! We use Stripe, a leading payment processor trusted by millions of businesses worldwide. Your payment details are encrypted and never stored on our servers."
     },
     {
       question: "How do affiliate products work?",
