@@ -75,6 +75,20 @@ Preferred communication style: Simple, everyday language.
 - Static assets cached for offline access
 - iOS and Android install support with theme color and app icons
 
+**QR Code & FAQ**
+- QR code section on homepage for easy mobile access
+- QR code links to app URL with GlamMarket branding (pink color)
+- Download button saves QR code as PNG image
+- Share button uses native sharing or copies link to clipboard
+- FAQ section with 6 common questions about:
+  - Using the QR code
+  - Installing as PWA on mobile
+  - Commission rates and transparency
+  - Becoming a seller
+  - Payment security (Stripe)
+  - Affiliate products
+- Component: client/src/components/QRCodeSection.tsx
+
 **Gift Registry Feature**
 - Users can create gift registries for events (birthdays, weddings, baby showers, etc.)
 - Registry items support external URLs (Amazon, Etsy links) and custom images

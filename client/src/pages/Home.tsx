@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { CategoryPills } from "@/components/CategoryPills";
 import { ProductGrid } from "@/components/ProductGrid";
 import { AffiliatePicks } from "@/components/AffiliatePicks";
+import { QRCodeSection, FAQSection } from "@/components/QRCodeSection";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -132,6 +133,10 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <QRCodeSection />
+
+        <FAQSection />
 
         <section className="py-16 bg-primary text-primary-foreground">
           <div className="mx-auto max-w-7xl px-4 text-center">
